@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AirDrop - Drone Food Delivery</title>
+    <script type="text/javascript" nonce="4a12e75cb14347b79a57057281d" src="//local.adguard.org?ts=1777904445455&amp;type=content-script&amp;dmn=prod-chat-kimi.tos-cn-beijing.volces.com&amp;url=https%3A%2F%2Fprod-chat-kimi.tos-cn-beijing.volces.com%2Fkimi-fs%2Fokc%2Fiwrfhjcv2as6a%2Foutput%2Fairdrop_website.html%3FX-Tos-Algorithm%3DTOS4-HMAC-SHA256%26X-Tos-Credential%3DAKLTYTJlNjgwMjY2ZDBkNDFiYmI5YWNiZDBlZmFmYjIzZTA%252F20260504%252Fcn-beijing%252Ftos%252Frequest%26X-Tos-Date%3D20260504T144331Z%26X-Tos-Expires%3D518400%26X-Tos-Signature%3Df0bb046e110db75aa84151ebf7cfd44ae84005b4063b9fcf52b581d29b98689e%26X-Tos-SignedHeaders%3Dhost%26response-content-disposition%3Dattachment%253B%2Bfilename%252A%253DUTF-8%2527%2527airdrop_website.html&amp;app=chrome.exe&amp;css=3&amp;js=1&amp;rel=1&amp;rji=1&amp;sbe=0&amp;stealth=1&amp;st-dnt"></script><script type="text/javascript" nonce="4a12e75cb14347b79a57057281d" src="//local.adguard.org?ts=1777904445455&amp;name=AdGuard%20Extra&amp;name=AdGuard%20Popup%20Blocker&amp;name=Web%20of%20Trust&amp;type=user-script"></script><script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        dark: {
+                            900: '#0a0a0f',
+                            800: '#12121a',
+                            700: '#1a1a2e',
+                            600: '#24243a',
+                            500: '#2d2d44',
+                        },
+                        brand: {
+                            blue: '#3b82f6',
+                            light: '#60a5fa',
+                            glow: '#1d4ed8',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-glow': 'pulse-glow 2s ease-in-out infinite',
+                        'slide-up': 'slideUp 0.5s ease-out',
+                        'drone-hover': 'droneHover 4s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        },
+                        'pulse-glow': {
+                            '0%, 100%': { boxShadow: '0 0 20px rgba(59, 130, 246, 0.3)' },
+                            '50%': { boxShadow: '0 0 40px rgba(59, 130, 246, 0.6)' },
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(30px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        droneHover: {
+                            '0%, 100%': { transform: 'translateY(0) rotate(0deg)' },
+                            '25%': { transform: 'translateY(-10px) rotate(1deg)' },
+                            '75%': { transform: 'translateY(-5px) rotate(-1deg)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0a0a0f;
+            color: #ffffff;
+            font-family: 'Inter', sans-serif;
+        }
+        .glass-card {
+            background: rgba(26, 26, 46, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #3b82f6, #60a5fa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .nav-link {
+            position: relative;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #3b82f6;
+            transition: width 0.3s;
+        }
+        .nav-link:hover::after,
+        .nav-link.active::after {
+            width: 100%;
+        }
+        .drone-shadow {
+            filter: drop-shadow(0 20px 40px rgba(59, 130, 246, 0.3));
+        }
+        .restaurant-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+        .category-btn.active {
+            background: #3b82f6;
+            color: white;
+        }
+        .timeline-line {
+            background: linear-gradient(to right, #3b82f6, #1e40af);
+        }
+        .scroll-hidden::-webkit-scrollbar {
+            display: none;
+        }
+        .scroll-hidden {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .modal-enter {
+            animation: modalEnter 0.3s ease-out;
+        }
+        @keyframes modalEnter {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .propeller-spin {
+            animation: spin 0.1s linear infinite;
+        }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+    </style>
+<base target="_blank">
+</head>
+<body class="bg-dark-900 min-h-screen overflow-x-hidden">
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 bg-dark-900/80 backdrop-blur-lg border-b border-white/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 bg-brand-blue rounded-lg flex items-center justify-center">
+                        <i class="fas fa-paper-plane text-white text-sm"></i>
+                    </div>
+                    <span class="text-xl font-bold tracking-tight">AirDrop</span>
+                </div>
+                <div class="hidden md:flex items-center gap-8">
+                    <a href="#home" class="nav-link active text-sm font-medium text-white/90 hover:text-white transition">Home</a>
+                    <a href="#restaurants" class="nav-link text-sm font-medium text-white/60 hover:text-white transition">Restaurants</a>
+                    <a href="#track" class="nav-link text-sm font-medium text-white/60 hover:text-white transition">Track Order</a>
+                    <a href="#how-it-works" class="nav-link text-sm font-medium text-white/60 hover:text-white transition">About</a>
+                    <a href="#contact" class="nav-link text-sm font-medium text-white/60 hover:text-white transition">Contact</a>
+                </div>
+                <div class="flex items-center gap-4">
+                    <button onclick="toggleCart()" class="relative p-2 hover:bg-white/5 rounded-lg transition">
+                        <i class="fas fa-shopping-cart text-white/80"></i>
+                        <span id="cart-badge" class="absolute -top-1 -right-1 w-5 h-5 bg-brand-blue text-xs rounded-full flex items-center justify-center font-bold hidden">0</span>
+                    </button>
+                    <button class="md:hidden p-2 hover:bg-white/5 rounded-lg" onclick="toggleMobileMenu()">
+                        <i class="fas fa-bars text-white/80"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-dark-800 border-t border-white/5">
+            <div class="px-4 py-4 space-y-3">
+                <a href="#home" class="block text-white/90 font-medium">Home</a>
+                <a href="#restaurants" class="block text-white/60 font-medium">Restaurants</a>
+                <a href="#track" class="block text-white/60 font-medium">Track Order</a>
+                <a href="#how-it-works" class="block text-white/60 font-medium">About</a>
+                <a href="#contact" class="block text-white/60 font-medium">Contact</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="relative pt-24 pb-16 lg:pt-32 lg:pb-24 overflow-hidden">
+        <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_rgba(59,130,246,0.15),_transparent_50%)]"></div>
+        <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,_rgba(59,130,246,0.1),_transparent_50%)]"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <div class="space-y-8 animate-slide-up">
+                    <div>
+                        <h1 class="text-5xl lg:text-7xl font-black leading-tight">
+                            <span class="text-white">DRONE</span><br>
+                            <span class="gradient-text">DELIVERY.</span>
+                        </h1>
+                        <p class="mt-4 text-lg text-white/60 font-light">Reimagined for Speed & Precision</p>
+                    </div>
+                    <p class="text-white/50 max-w-md leading-relaxed">
+                        Experience the future of food delivery. Faster, smarter and always on time. Our autonomous drones deliver your favorite meals in minutes.
+                    </p>
+                    <div class="flex flex-wrap gap-4">
+                        <button onclick="scrollToSection('restaurants')" class="px-8 py-4 bg-brand-blue hover:bg-brand-light text-white font-semibold rounded-xl transition-all hover:shadow-lg hover:shadow-brand-blue/30 flex items-center gap-2">
+                            Order Now <i class="fas fa-arrow-right text-sm"></i>
+                        </button>
+                        <button onclick="scrollToSection('how-it-works')" class="px-8 py-4 bg-dark-700 hover:bg-dark-600 text-white font-semibold rounded-xl transition-all border border-white/10 flex items-center gap-2">
+                            How It Works <i class="fas fa-play text-xs"></i>
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-8 pt-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-dark-700 flex items-center justify-center">
+                                <i class="fas fa-truck text-brand-blue"></i>
+                            </div>
+                            <div>
+                                <p class="font-bold text-white">10K+</p>
+                                <p class="text-xs text-white/50">Deliveries</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-dark-700 flex items-center justify-center">
+                                <i class="fas fa-star text-brand-blue"></i>
+                            </div>
+                            <div>
+                                <p class="font-bold text-white">4.8★</p>
+                                <p class="text-xs text-white/50">User Rating</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-dark-700 flex items-center justify-center">
+                                <i class="fas fa-clock text-brand-blue"></i>
+                            </div>
+                            <div>
+                                <p class="font-bold text-white">99.9%</p>
+                                <p class="text-xs text-white/50">On-Time Rate</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="relative flex justify-center lg:justify-end">
+                    <div class="relative w-full max-w-lg">
+                        <div class="absolute inset-0 bg-brand-blue/20 rounded-full blur-3xl animate-pulse-glow"></div>
+                        <!-- Drone SVG Illustration -->
+                        <svg viewBox="0 0 400 300" class="w-full h-auto animate-drone-hover drone-shadow relative z-10">
+                            <!-- Drone Body -->
+                            <rect x="150" y="120" width="100" height="60" rx="10" fill="#1a1a2e" stroke="#3b82f6" stroke-width="2"/>
+                            <rect x="160" y="130" width="80" height="40" rx="5" fill="#24243a"/>
+                            <!-- AirDrop Logo on Drone -->
+                            <text x="200" y="155" text-anchor="middle" fill="#3b82f6" font-size="12" font-weight="bold" font-family="Inter">AirDrop</text>
+                            <!-- Package -->
+                            <rect x="170" y="180" width="60" height="50" rx="4" fill="#1a1a2e" stroke="#3b82f6" stroke-width="1.5"/>
+                            <path d="M170 180 L230 230 M230 180 L170 230" stroke="#3b82f6" stroke-width="1" opacity="0.3"/>
+                            <!-- Arms -->
+                            <line x1="150" y1="140" x2="80" y2="100" stroke="#2d2d44" stroke-width="4" stroke-linecap="round"/>
+                            <line x1="250" y1="140" x2="320" y2="100" stroke="#2d2d44" stroke-width="4" stroke-linecap="round"/>
+                            <line x1="150" y1="160" x2="80" y2="200" stroke="#2d2d44" stroke-width="4" stroke-linecap="round"/>
+                            <line x1="250" y1="160" x2="320" y2="200" stroke="#2d2d44" stroke-width="4" stroke-linecap="round"/>
+                            <!-- Propellers -->
+                            <circle cx="80" cy="100" r="25" fill="none" stroke="#3b82f6" stroke-width="2" opacity="0.6">
+                                <animateTransform attributeName="transform" type="rotate" from="0 80 100" to="360 80 100" dur="0.1s" repeatCount="indefinite"/>
+                            </circle>
+                            <circle cx="320" cy="100" r="25" fill="none" stroke="#3b82f6" stroke-width="2" opacity="0.6">
+                                <animateTransform attributeName="transform" type="rotate" from="0 320 100" to="360 320 100" dur="0.1s" repeatCount="indefinite"/>
+                            </circle>
+                            <circle cx="80" cy="200" r="25" fill="none" stroke="#3b82f6" stroke-width="2" opacity="0.6">
+                                <animateTransform attributeName="transform" type="rotate" from="0 80 200" to="360 80 200" dur="0.1s" repeatCount="indefinite"/>
+                            </circle>
+                            <circle cx="320" cy="200" r="25" fill="none" stroke="#3b82f6" stroke-width="2" opacity="0.6">
+                                <animateTransform attributeName="transform" type="rotate" from="0 320 200" to="360 320 200" dur="0.1s" repeatCount="indefinite"/>
+                            </circle>
+                            <!-- Lights -->
+                            <circle cx="80" cy="100" r="4" fill="#60a5fa">
+                                <animate attributeName="opacity" values="1;0.3;1" dur="1s" repeatCount="indefinite"/>
+                            </circle>
+                            <circle cx="320" cy="100" r="4" fill="#60a5fa">
+                                <animate attributeName="opacity" values="1;0.3;1" dur="1s" repeatCount="indefinite"/>
+                            </circle>
+                            <circle cx="80" cy="200" r="4" fill="#60a5fa">
+                                <animate attributeName="opacity" values="1;0.3;1" dur="1s" repeatCount="indefinite"/>
+                            </circle>
+                            <circle cx="320" cy="200" r="4" fill="#60a5fa">
+                                <animate attributeName="opacity" values="1;0.3;1" dur="1s" repeatCount="indefinite"/>
+                            </circle>
+                            <!-- Camera -->
+                            <circle cx="200" cy="145" r="8" fill="#0a0a0f" stroke="#3b82f6" stroke-width="1"/>
+                            <circle cx="200" cy="145" r="3" fill="#3b82f6"/>
+                        </svg>
+                        <!-- Floating Badge -->
+                        <div class="absolute bottom-10 right-0 glass-card rounded-xl p-4 animate-float">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full bg-brand-blue/20 flex items-center justify-center">
+                                    <i class="fas fa-bolt text-brand-blue"></i>
+                                </div>
+                                <div>
+                                    <p class="font-bold text-white text-sm">Super Fast Delivery</p>
+                                    <p class="text-xs text-white/50">Your food, delivered in minutes by drones.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="py-16 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="glass-card rounded-2xl p-6 hover:border-brand-blue/30 transition-all duration-300 group">
+                    <div class="w-12 h-12 rounded-xl bg-brand-blue/10 flex items-center justify-center mb-4 group-hover:bg-brand-blue/20 transition">
+                        <i class="fas fa-robot text-brand-blue text-xl"></i>
+                    </div>
+                    <h3 class="font-bold text-white mb-2">Autonomous Drones</h3>
+                    <p class="text-sm text-white/50 leading-relaxed">AI-powered drones ensure safe and efficient delivery to your location.</p>
+                </div>
+                <div class="glass-card rounded-2xl p-6 hover:border-brand-blue/30 transition-all duration-300 group">
+                    <div class="w-12 h-12 rounded-xl bg-brand-blue/10 flex items-center justify-center mb-4 group-hover:bg-brand-blue/20 transition">
+                        <i class="fas fa-map-marker-alt text-brand-blue text-xl"></i>
+                    </div>
+                    <h3 class="font-bold text-white mb-2">Real-Time Tracking</h3>
+                    <p class="text-sm text-white/50 leading-relaxed">Track your order in real-time from restaurant to your door.</p>
+                </div>
+                <div class="glass-card rounded-2xl p-6 hover:border-brand-blue/30 transition-all duration-300 group">
+                    <div class="w-12 h-12 rounded-xl bg-brand-blue/10 flex items-center justify-center mb-4 group-hover:bg-brand-blue/20 transition">
+                        <i class="fas fa-leaf text-brand-blue text-xl"></i>
+                    </div>
+                    <h3 class="font-bold text-white mb-2">Eco-Friendly</h3>
+                    <p class="text-sm text-white/50 leading-relaxed">Zero emissions, zero traffic, a cleaner tomorrow for everyone.</p>
+                </div>
+                <div class="glass-card rounded-2xl p-6 hover:border-brand-blue/30 transition-all duration-300 group">
+                    <div class="w-12 h-12 rounded-xl bg-brand-blue/10 flex items-center justify-center mb-4 group-hover:bg-brand-blue/20 transition">
+                        <i class="fas fa-shield-alt text-brand-blue text-xl"></i>
+                    </div>
+                    <h3 class="font-bold text-white mb-2">Secure Delivery</h3>
+                    <p class="text-sm text-white/50 leading-relaxed">Contactless delivery with maximum safety and hygiene standards.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Restaurants Section -->
+    <section id="restaurants" class="py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
+                <div>
+                    <h2 class="text-3xl font-bold text-white mb-2">Top Restaurants</h2>
+                    <p class="text-white/50">Choose from our partner restaurants ready for drone pickup</p>
+                </div>
+                <button class="text-brand-blue hover:text-brand-light font-medium text-sm flex items-center gap-1 transition">
+                    View all <i class="fas fa-arrow-right text-xs"></i>
+                </button>
+            </div>
+
+            <!-- Category Filter -->
+            <div class="flex gap-3 mb-8 overflow-x-auto scroll-hidden pb-2">
+                <button onclick="filterCategory('all')" class="category-btn active px-6 py-2 rounded-full bg-dark-700 text-white/70 text-sm font-medium transition-all whitespace-nowrap hover:bg-dark-600">All</button>
+                <button onclick="filterCategory('fastfood')" class="category-btn px-6 py-2 rounded-full bg-dark-700 text-white/70 text-sm font-medium transition-all whitespace-nowrap hover:bg-dark-600">Fast Food</button>
+                <button onclick="filterCategory('drinks')" class="category-btn px-6 py-2 rounded-full bg-dark-700 text-white/70 text-sm font-medium transition-all whitespace-nowrap hover:bg-dark-600">Drinks</button>
+                <button onclick="filterCategory('desserts')" class="category-btn px-6 py-2 rounded-full bg-dark-700 text-white/70 text-sm font-medium transition-all whitespace-nowrap hover:bg-dark-600">Desserts</button>
+                <button onclick="filterCategory('popular')" class="category-btn px-6 py-2 rounded-full bg-dark-700 text-white/70 text-sm font-medium transition-all whitespace-nowrap hover:bg-dark-600">Popular</button>
+            </div>
+
+            <div id="restaurants-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Restaurants will be populated by JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works + Menu Section -->
+    <section id="how-it-works" class="py-16 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid lg:grid-cols-2 gap-12">
+                <!-- How It Works -->
+                <div>
+                    <h2 class="text-3xl font-bold text-white mb-8">How It Works</h2>
+                    <div class="space-y-6">
+                        <div class="flex gap-4">
+                            <div class="flex-shrink-0 w-10 h-10 rounded-full bg-brand-blue flex items-center justify-center text-white font-bold">1</div>
+                            <div>
+                                <h3 class="font-bold text-white mb-1">You Place an Order</h3>
+                                <p class="text-white/50 text-sm">Choose your favorite food from top restaurants.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4">
+                            <div class="flex-shrink-0 w-10 h-10 rounded-full bg-brand-blue flex items-center justify-center text-white font-bold">2</div>
+                            <div>
+                                <h3 class="font-bold text-white mb-1">Drone Picks Up</h3>
+                                <p class="text-white/50 text-sm">Our drone picks up your order from the restaurant.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4">
+                            <div class="flex-shrink-0 w-10 h-10 rounded-full bg-brand-blue flex items-center justify-center text-white font-bold">3</div>
+                            <div>
+                                <h3 class="font-bold text-white mb-1">On the Way</h3>
+                                <p class="text-white/50 text-sm">Your order is on the way to your location.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4">
+                            <div class="flex-shrink-0 w-10 h-10 rounded-full bg-brand-blue flex items-center justify-center text-white font-bold">4</div>
+                            <div>
+                                <h3 class="font-bold text-white mb-1">Delivered</h3>
+                                <p class="text-white/50 text-sm">Enjoy your food, delivered by AirDrop.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Drone Path Illustration -->
+                    <div class="mt-8 glass-card rounded-2xl p-6 relative overflow-hidden">
+                        <svg viewBox="0 0 300 150" class="w-full h-auto">
+                            <path d="M30 120 Q80 80 150 100 T270 40" fill="none" stroke="#3b82f6" stroke-width="2" stroke-dasharray="5,5" opacity="0.6"/>
+                            <circle cx="30" cy="120" r="8" fill="#3b82f6" opacity="0.3"/>
+                            <circle cx="150" cy="100" r="6" fill="#3b82f6"/>
+                            <circle cx="270" cy="40" r="8" fill="#3b82f6" opacity="0.3"/>
+                            <!-- Drone icon on path -->
+                            <g transform="translate(150, 100)">
+                                <rect x="-10" y="-6" width="20" height="12" rx="3" fill="#1a1a2e" stroke="#3b82f6" stroke-width="1"/>
+                                <circle cx="-15" cy="-10" r="8" fill="none" stroke="#3b82f6" stroke-width="1" opacity="0.5"/>
+                                <circle cx="15" cy="-10" r="8" fill="none" stroke="#3b82f6" stroke-width="1" opacity="0.5"/>
+                                <circle cx="-15" cy="10" r="8" fill="none" stroke="#3b82f6" stroke-width="1" opacity="0.5"/>
+                                <circle cx="15" cy="10" r="8" fill="none" stroke="#3b82f6" stroke-width="1" opacity="0.5"/>
+                            </g>
+                            <!-- Home icon -->
+                            <g transform="translate(270, 40)">
+                                <path d="M-8 4 L0 -4 L8 4" fill="none" stroke="#60a5fa" stroke-width="2"/>
+                                <rect x="-6" y="4" width="12" height="10" fill="none" stroke="#60a5fa" stroke-width="2"/>
+                            </g>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Popular Menu -->
+                <div>
+                    <h2 class="text-3xl font-bold text-white mb-8">Popular Menu</h2>
+                    <div id="menu-items" class="space-y-4">
+                        <!-- Menu items populated by JS -->
+                    </div>
+                    <button class="w-full mt-6 py-3 border border-white/10 rounded-xl text-white/70 hover:bg-dark-700 transition text-sm font-medium">
+                        View Full Menu
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Cart Section -->
+    <section class="py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="glass-card rounded-2xl p-6 lg:p-8">
+                <h2 class="text-2xl font-bold text-white mb-6">Your Cart</h2>
+                <div id="cart-items" class="space-y-4 mb-6">
+                    <p class="text-white/50 text-center py-8">Your cart is empty. Add items from the menu!</p>
+                </div>
+                <div id="cart-summary" class="hidden border-t border-white/10 pt-6">
+                    <div class="space-y-2 mb-4">
+                        <div class="flex justify-between text-white/70">
+                            <span>Subtotal</span>
+                            <span id="subtotal">RM 0.00</span>
+                        </div>
+                        <div class="flex justify-between text-white/70">
+                            <span>Delivery Fee</span>
+                            <span>RM 2.00</span>
+                        </div>
+                        <div class="flex justify-between text-white font-bold text-lg pt-2 border-t border-white/10">
+                            <span>Total</span>
+                            <span id="total" class="text-brand-blue">RM 0.00</span>
+                        </div>
+                    </div>
+                    <button onclick="openPaymentModal()" class="w-full py-4 bg-brand-blue hover:bg-brand-light text-white font-bold rounded-xl transition-all hover:shadow-lg hover:shadow-brand-blue/30">
+                        Checkout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Track Order Section -->
+    <section id="track" class="py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-3xl font-bold text-white mb-8">Track Your Order</h2>
+            <div class="grid lg:grid-cols-2 gap-8">
+                <div class="glass-card rounded-2xl p-6">
+                    <div class="relative">
+                        <!-- Timeline -->
+                        <div class="flex items-center justify-between mb-8 relative">
+                            <div class="absolute top-1/2 left-0 right-0 h-1 bg-dark-600 -translate-y-1/2 rounded-full"></div>
+                            <div id="progress-line" class="absolute top-1/2 left-0 h-1 bg-brand-blue -translate-y-1/2 rounded-full transition-all duration-1000" style="width: 66%"></div>
+
+                            <div class="relative z-10 flex flex-col items-center">
+                                <div class="w-10 h-10 rounded-full bg-brand-blue flex items-center justify-center mb-2">
+                                    <i class="fas fa-check text-white text-sm"></i>
+                                </div>
+                                <span class="text-xs text-white/70 font-medium">Preparing</span>
+                                <span class="text-xs text-white/40 mt-1">11:20 AM</span>
+                            </div>
+                            <div class="relative z-10 flex flex-col items-center">
+                                <div class="w-10 h-10 rounded-full bg-brand-blue flex items-center justify-center mb-2">
+                                    <i class="fas fa-plane text-white text-sm"></i>
+                                </div>
+                                <span class="text-xs text-white/70 font-medium">Drone Picking Up</span>
+                                <span class="text-xs text-white/40 mt-1">11:25 AM</span>
+                            </div>
+                            <div class="relative z-10 flex flex-col items-center">
+                                <div class="w-10 h-10 rounded-full bg-brand-blue flex items-center justify-center mb-2">
+                                    <i class="fas fa-route text-white text-sm"></i>
+                                </div>
+                                <span class="text-xs text-white/70 font-medium">On the Way</span>
+                                <span class="text-xs text-white/40 mt-1">11:30 AM</span>
+                            </div>
+                            <div class="relative z-10 flex flex-col items-center">
+                                <div class="w-10 h-10 rounded-full bg-dark-600 flex items-center justify-center mb-2 border-2 border-dark-500">
+                                    <i class="fas fa-home text-white/40 text-sm"></i>
+                                </div>
+                                <span class="text-xs text-white/40 font-medium">Delivered</span>
+                                <span class="text-xs text-white/30 mt-1">--:--</span>
+                            </div>
+                        </div>
+
+                        <div class="space-y-4">
+                            <div class="flex items-start gap-4 p-4 bg-dark-800/50 rounded-xl">
+                                <div class="w-2 h-2 rounded-full bg-brand-blue mt-2"></div>
+                                <div>
+                                    <p class="text-white font-medium text-sm">Order is being prepared</p>
+                                    <p class="text-white/50 text-xs mt-1">McDonald's - Big Mac, French Fries, Coca Cola</p>
+                                    <p class="text-white/30 text-xs mt-1">11:20 AM</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-4 p-4 bg-dark-800/50 rounded-xl">
+                                <div class="w-2 h-2 rounded-full bg-brand-blue mt-2"></div>
+                                <div>
+                                    <p class="text-white font-medium text-sm">Drone is picking up your order</p>
+                                    <p class="text-white/50 text-xs mt-1">Drone #AD-2847 has arrived at McDonald's</p>
+                                    <p class="text-white/30 text-xs mt-1">11:25 AM</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-4 p-4 bg-dark-800/50 rounded-xl border border-brand-blue/20">
+                                <div class="w-2 h-2 rounded-full bg-brand-blue mt-2 animate-pulse"></div>
+                                <div>
+                                    <p class="text-white font-medium text-sm">Drone is on the way to you</p>
+                                    <p class="text-white/50 text-xs mt-1">Estimated arrival in 5 minutes</p>
+                                    <p class="text-white/30 text-xs mt-1">11:30 AM</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card rounded-2xl p-6 flex flex-col items-center justify-center text-center">
+                    <div class="relative mb-6">
+                        <div class="absolute inset-0 bg-brand-blue/20 rounded-full blur-2xl"></div>
+                        <svg viewBox="0 0 200 150" class="w-48 h-auto relative z-10 animate-drone-hover">
+                            <rect x="70" y="60" width="60" height="30" rx="5" fill="#1a1a2e" stroke="#3b82f6" stroke-width="1.5"/>
+                            <text x="100" y="80" text-anchor="middle" fill="#3b82f6" font-size="8" font-weight="bold">AirDrop</text>
+                            <rect x="80" y="90" width="40" height="30" rx="3" fill="#1a1a2e" stroke="#3b82f6" stroke-width="1"/>
+                            <line x1="70" y1="70" x2="30" y2="50" stroke="#2d2d44" stroke-width="3" stroke-linecap="round"/>
+                            <line x1="130" y1="70" x2="170" y2="50" stroke="#2d2d44" stroke-width="3" stroke-linecap="round"/>
+                            <line x1="70" y1="80" x2="30" y2="100" stroke="#2d2d44" stroke-width="3" stroke-linecap="round"/>
+                            <line x1="130" y1="80" x2="170" y2="100" stroke="#2d2d44" stroke-width="3" stroke-linecap="round"/>
+                            <circle cx="30" cy="50" r="15" fill="none" stroke="#3b82f6" stroke-width="1.5" opacity="0.5">
+                                <animateTransform attributeName="transform" type="rotate" from="0 30 50" to="360 30 50" dur="0.05s" repeatCount="indefinite"/>
+                            </circle>
+                            <circle cx="170" cy="50" r="15" fill="none" stroke="#3b82f6" stroke-width="1.5" opacity="0.5">
+                                <animateTransform attributeName="transform" type="rotate" from="0 170 50" to="360 170 50" dur="0.05s" repeatCount="indefinite"/>
+                            </circle>
+                            <circle cx="30" cy="100" r="15" fill="none" stroke="#3b82f6" stroke-width="1.5" opacity="0.5">
+                                <animateTransform attributeName="transform" type="rotate" from="0 30 100" to="360 30 100" dur="0.05s" repeatCount="indefinite"/>
+                            </circle>
+                            <circle cx="170" cy="100" r="15" fill="none" stroke="#3b82f6" stroke-width="1.5" opacity="0.5">
+                                <animateTransform attributeName="transform" type="rotate" from="0 170 100" to="360 170 100" dur="0.05s" repeatCount="indefinite"/>
+                            </circle>
+                        </svg>
+                    </div>
+                    <h3 class="text-2xl font-bold text-brand-blue mb-2">5 mins</h3>
+                    <p class="text-white/70 mb-1">Estimated Arrival</p>
+                    <p class="text-white/50 text-sm">Your order is on the way. Get ready!</p>
+                    <div class="mt-6 w-full bg-dark-700 rounded-full h-2 overflow-hidden">
+                        <div class="bg-brand-blue h-full rounded-full animate-pulse" style="width: 75%"></div>
+                    </div>
+                    <p class="text-xs text-white/40 mt-2">Drone is 750m away from your location</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="glass-card rounded-2xl p-8 lg:p-12">
+                <div class="grid lg:grid-cols-2 gap-12">
+                    <div>
+                        <h2 class="text-3xl font-bold text-white mb-4">Get in Touch</h2>
+                        <p class="text-white/50 mb-8">Have questions about our drone delivery service? We're here to help!</p>
+                        <div class="space-y-4">
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 rounded-xl bg-brand-blue/10 flex items-center justify-center">
+                                    <i class="fas fa-envelope text-brand-blue"></i>
+                                </div>
+                                <div>
+                                    <p class="text-white/50 text-sm">Email</p>
+                                    <p class="text-white font-medium">support@airdrop.com</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 rounded-xl bg-brand-blue/10 flex items-center justify-center">
+                                    <i class="fas fa-phone text-brand-blue"></i>
+                                </div>
+                                <div>
+                                    <p class="text-white/50 text-sm">Phone</p>
+                                    <p class="text-white font-medium">+60 12-345 6789</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 rounded-xl bg-brand-blue/10 flex items-center justify-center">
+                                    <i class="fas fa-map-marker-alt text-brand-blue"></i>
+                                </div>
+                                <div>
+                                    <p class="text-white/50 text-sm">Address</p>
+                                    <p class="text-white font-medium">Kuala Lumpur, Malaysia</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <form class="space-y-4" onsubmit="event.preventDefault(); alert('Message sent! We will get back to you soon.');">
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <input type="text" placeholder="Your Name" class="w-full px-4 py-3 bg-dark-800 border border-white/10 rounded-xl text-white placeholder-white/30 focus:outline-none focus:border-brand-blue transition">
+                            <input type="email" placeholder="Your Email" class="w-full px-4 py-3 bg-dark-800 border border-white/10 rounded-xl text-white placeholder-white/30 focus:outline-none focus:border-brand-blue transition">
+                        </div>
+                        <input type="text" placeholder="Subject" class="w-full px-4 py-3 bg-dark-800 border border-white/10 rounded-xl text-white placeholder-white/30 focus:outline-none focus:border-brand-blue transition">
+                        <textarea rows="4" placeholder="Your Message" class="w-full px-4 py-3 bg-dark-800 border border-white/10 rounded-xl text-white placeholder-white/30 focus:outline-none focus:border-brand-blue transition resize-none"></textarea>
+                        <button type="submit" class="w-full py-4 bg-brand-blue hover:bg-brand-light text-white font-bold rounded-xl transition-all hover:shadow-lg hover:shadow-brand-blue/30">
+                            Send Message
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/5 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-4 gap-8 mb-8">
+                <div class="md:col-span-2">
+                    <div class="flex items-center gap-2 mb-4">
+                        <div class="w-8 h-8 bg-brand-blue rounded-lg flex items-center justify-center">
+                            <i class="fas fa-paper-plane text-white text-sm"></i>
+                        </div>
+                        <span class="text-xl font-bold">AirDrop</span>
+                    </div>
+                    <p class="text-white/50 text-sm max-w-sm">Revolutionizing food delivery with autonomous drone technology. Fast, eco-friendly, and reliable.</p>
+                </div>
+                <div>
+                    <h4 class="font-bold text-white mb-4">Quick Links</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="#home" class="text-white/50 hover:text-brand-blue transition">Home</a></li>
+                        <li><a href="#restaurants" class="text-white/50 hover:text-brand-blue transition">Restaurants</a></li>
+                        <li><a href="#track" class="text-white/50 hover:text-brand-blue transition">Track Order</a></li>
+                        <li><a href="#how-it-works" class="text-white/50 hover:text-brand-blue transition">How It Works</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold text-white mb-4">Legal</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="#" class="text-white/50 hover:text-brand-blue transition">Privacy Policy</a></li>
+                        <li><a href="#" class="text-white/50 hover:text-brand-blue transition">Terms of Service</a></li>
+                        <li><a href="#" class="text-white/50 hover:text-brand-blue transition">Refund Policy</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-white/5 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+                <p class="text-white/30 text-sm">© 2026 AirDrop. All rights reserved.</p>
+                <div class="flex gap-4">
+                    <a href="#" class="w-10 h-10 rounded-full bg-dark-800 flex items-center justify-center text-white/50 hover:text-brand-blue hover:bg-dark-700 transition">
+                        <i class="fab fa-facebook-f"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-dark-800 flex items-center justify-center text-white/50 hover:text-brand-blue hover:bg-dark-700 transition">
+                        <i class="fab fa-twitter"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-dark-800 flex items-center justify-center text-white/50 hover:text-brand-blue hover:bg-dark-700 transition">
+                        <i class="fab fa-instagram"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Payment Modal -->
+    <div id="payment-modal" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="closePaymentModal()"></div>
+        <div class="absolute inset-0 flex items-center justify-center p-4">
+            <div class="glass-card rounded-2xl p-6 w-full max-w-md modal-enter relative">
+                <button onclick="closePaymentModal()" class="absolute top-4 right-4 text-white/50 hover:text-white transition">
+                    <i class="fas fa-times"></i>
+                </button>
+                <h3 class="text-xl font-bold text-white mb-6">Secure Payment</h3>
+                <div class="space-y-4">
+                    <div>
+                        <label class="text-white/70 text-sm mb-2 block">Card Number</label>
+                        <div class="relative">
+                            <input type="text" value="**** **** **** 1234" readonly class="w-full px-4 py-3 bg-dark-800 border border-white/10 rounded-xl text-white focus:outline-none">
+                            <i class="fab fa-cc-visa absolute right-4 top-1/2 -translate-y-1/2 text-2xl text-white/30"></i>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="text-white/70 text-sm mb-2 block">Expiry Date</label>
+                            <input type="text" value="12 / 27" readonly class="w-full px-4 py-3 bg-dark-800 border border-white/10 rounded-xl text-white focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="text-white/70 text-sm mb-2 block">CVV</label>
+                            <input type="text" value="***" readonly class="w-full px-4 py-3 bg-dark-800 border border-white/10 rounded-xl text-white focus:outline-none">
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 text-white/50 text-xs mt-4">
+                        <i class="fas fa-shield-alt text-brand-blue"></i>
+                        <span>100% Secure Payment</span>
+                    </div>
+                    <button onclick="processPayment()" class="w-full py-4 bg-brand-blue hover:bg-brand-light text-white font-bold rounded-xl transition-all hover:shadow-lg hover:shadow-brand-blue/30 flex items-center justify-center gap-2">
+                        <i class="fas fa-lock"></i>
+                        Pay <span id="pay-amount">RM 0.00</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cart Sidebar -->
+    <div id="cart-sidebar" class="fixed inset-y-0 right-0 w-full md:w-96 bg-dark-800 border-l border-white/5 z-50 transform translate-x-full transition-transform duration-300">
+        <div class="h-full flex flex-col">
+            <div class="flex items-center justify-between p-6 border-b border-white/5">
+                <h3 class="text-xl font-bold text-white">Your Cart</h3>
+                <button onclick="toggleCart()" class="text-white/50 hover:text-white transition">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <div id="sidebar-cart-items" class="flex-1 overflow-y-auto p-6 space-y-4">
+                <p class="text-white/50 text-center py-8">Your cart is empty</p>
+            </div>
+            <div id="sidebar-cart-footer" class="hidden p-6 border-t border-white/5">
+                <div class="space-y-2 mb-4">
+                    <div class="flex justify-between text-white/70">
+                        <span>Subtotal</span>
+                        <span id="sidebar-subtotal">RM 0.00</span>
+                    </div>
+                    <div class="flex justify-between text-white/70">
+                        <span>Delivery Fee</span>
+                        <span>RM 2.00</span>
+                    </div>
+                    <div class="flex justify-between text-white font-bold text-lg pt-2 border-t border-white/10">
+                        <span>Total</span>
+                        <span id="sidebar-total" class="text-brand-blue">RM 0.00</span>
+                    </div>
+                </div>
+                <button onclick="openPaymentModal()" class="w-full py-4 bg-brand-blue hover:bg-brand-light text-white font-bold rounded-xl transition-all">
+                    Checkout
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data
+        const restaurants = [
+            { id: 1, name: "McDonald's", category: "fastfood", rating: 4.5, time: "10 mins", image: "🍔", color: "#FFC72C", items: ["Big Mac", "French Fries", "Coca Cola"] },
+            { id: 2, name: "KFC", category: "fastfood", rating: 4.3, time: "12 mins", image: "🍗", color: "#E4002B", items: ["Hot Wings", "Coleslaw", "Pepsi"] },
+            { id: 3, name: "Tealive", category: "drinks", rating: 4.6, time: "8 mins", image: "🧋", color: "#00B4D8", items: ["Pearl Milk Tea", "Brown Sugar Boba", "Matcha Latte"] },
+            { id: 4, name: "Pizza Hut", category: "popular", rating: 4.4, time: "15 mins", image: "🍕", color: "#00A651", items: ["Pepperoni Pizza", "Garlic Bread", "Wings"] },
+            { id: 5, name: "Secret Recipe", category: "desserts", rating: 4.7, time: "11 mins", image: "🍰", color: "#FF6B9D", items: ["Chocolate Cake", "Cheesecake", "Tiramisu"] },
+            { id: 6, name: "Subway", category: "fastfood", rating: 4.2, time: "9 mins", image: "🥪", color: "#008C15", items: ["Italian BMT", "Tuna Sub", "Cookie"] }
+        ];
+
+        const menuItems = [
+            { id: 1, name: "Big Mac", price: 10.00, image: "🍔", restaurant: "McDonald's" },
+            { id: 2, name: "French Fries", price: 5.00, image: "🍟", restaurant: "McDonald's" },
+            { id: 3, name: "Coca Cola", price: 4.00, image: "🥤", restaurant: "McDonald's" },
+            { id: 4, name: "Pearl Milk Tea", price: 8.00, image: "🧋", restaurant: "Tealive" },
+            { id: 5, name: "Hot Wings", price: 12.00, image: "🍗", restaurant: "KFC" },
+            { id: 6, name: "Chocolate Cake", price: 15.00, image: "🍰", restaurant: "Secret Recipe" }
+        ];
+
+        let cart = [];
+        let currentCategory = 'all';
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            renderRestaurants();
+            renderMenuItems();
+            updateCartUI();
+        });
+
+        // Render Restaurants
+        function renderRestaurants() {
+            const grid = document.getElementById('restaurants-grid');
+            const filtered = currentCategory === 'all' 
+                ? restaurants 
+                : restaurants.filter(r => r.category === currentCategory);
+
+            grid.innerHTML = filtered.map(r => `
+                <div class="restaurant-card glass-card rounded-2xl overflow-hidden transition-all duration-300 cursor-pointer group" onclick="showRestaurantMenu(${r.id})">
+                    <div class="h-48 bg-dark-700 flex items-center justify-center text-6xl relative overflow-hidden">
+                        <div class="absolute inset-0 bg-gradient-to-t from-dark-800 to-transparent opacity-60"></div>
+                        <span class="relative z-10 transform group-hover:scale-110 transition-transform duration-300">${r.image}</span>
+                        <div class="absolute top-4 right-4 bg-dark-900/80 backdrop-blur px-3 py-1 rounded-full text-xs font-medium text-white/80">
+                            ${r.category.charAt(0).toUpperCase() + r.category.slice(1)}
+                        </div>
+                    </div>
+                    <div class="p-5">
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="font-bold text-white text-lg">${r.name}</h3>
+                            <div class="flex items-center gap-1 text-yellow-400">
+                                <i class="fas fa-star text-xs"></i>
+                                <span class="text-sm font-medium">${r.rating}</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-4 text-white/50 text-sm">
+                            <span class="flex items-center gap-1">
+                                <i class="fas fa-clock text-xs"></i> ${r.time}
+                            </span>
+                            <span class="flex items-center gap-1">
+                                <i class="fas fa-motorcycle text-xs"></i> Drone Delivery
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Filter Category
+        function filterCategory(category) {
+            currentCategory = category;
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.textContent.toLowerCase().includes(category) || (category === 'all' && btn.textContent === 'All')) {
+                    btn.classList.add('active');
+                }
+            });
+            renderRestaurants();
+        }
+
+        // Render Menu Items
+        function renderMenuItems() {
+            const container = document.getElementById('menu-items');
+            container.innerHTML = menuItems.map(item => `
+                <div class="flex items-center gap-4 p-4 bg-dark-800/50 rounded-xl hover:bg-dark-700/50 transition group">
+                    <div class="w-16 h-16 rounded-xl bg-dark-700 flex items-center justify-center text-3xl flex-shrink-0">
+                        ${item.image}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <h4 class="font-medium text-white truncate">${item.name}</h4>
+                        <p class="text-white/50 text-xs">${item.restaurant}</p>
+                        <p class="text-brand-blue font-bold mt-1">RM ${item.price.toFixed(2)}</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="updateQuantity(${item.id}, -1)" class="w-8 h-8 rounded-lg bg-dark-700 hover:bg-dark-600 flex items-center justify-center text-white/70 transition">
+                            <i class="fas fa-minus text-xs"></i>
+                        </button>
+                        <span id="qty-${item.id}" class="w-8 text-center text-white font-medium">0</span>
+                        <button onclick="updateQuantity(${item.id}, 1)" class="w-8 h-8 rounded-lg bg-brand-blue hover:bg-brand-light flex items-center justify-center text-white transition">
+                            <i class="fas fa-plus text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Update Quantity
+        function updateQuantity(itemId, change) {
+            const existingItem = cart.find(c => c.id === itemId);
+            if (existingItem) {
+                existingItem.quantity += change;
+                if (existingItem.quantity <= 0) {
+                    cart = cart.filter(c => c.id !== itemId);
+                }
+            } else if (change > 0) {
+                const item = menuItems.find(i => i.id === itemId);
+                cart.push({ ...item, quantity: 1 });
+            }
+            updateCartUI();
+        }
+
+        // Update Cart UI
+        function updateCartUI() {
+            const cartItemsContainer = document.getElementById('cart-items');
+            const cartSummary = document.getElementById('cart-summary');
+            const sidebarItems = document.getElementById('sidebar-cart-items');
+            const sidebarFooter = document.getElementById('sidebar-cart-footer');
+            const badge = document.getElementById('cart-badge');
+
+            // Update quantities display
+            menuItems.forEach(item => {
+                const cartItem = cart.find(c => c.id === item.id);
+                const qtyEl = document.getElementById(`qty-${item.id}`);
+                if (qtyEl) qtyEl.textContent = cartItem ? cartItem.quantity : 0;
+            });
+
+            // Update badge
+            const totalItems = cart.reduce((sum, c) => sum + c.quantity, 0);
+            if (totalItems > 0) {
+                badge.textContent = totalItems;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+
+            // Render cart items
+            if (cart.length === 0) {
+                cartItemsContainer.innerHTML = '<p class="text-white/50 text-center py-8">Your cart is empty. Add items from the menu!</p>';
+                cartSummary.classList.add('hidden');
+                sidebarItems.innerHTML = '<p class="text-white/50 text-center py-8">Your cart is empty</p>';
+                sidebarFooter.classList.add('hidden');
+                return;
+            }
+
+            const cartHTML = cart.map(item => `
+                <div class="flex items-center gap-4 p-4 bg-dark-800/50 rounded-xl">
+                    <div class="w-12 h-12 rounded-lg bg-dark-700 flex items-center justify-center text-2xl">
+                        ${item.image}
+                    </div>
+                    <div class="flex-1">
+                        <h4 class="font-medium text-white text-sm">${item.name}</h4>
+                        <p class="text-white/50 text-xs">x${item.quantity}</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-white font-medium">RM ${(item.price * item.quantity).toFixed(2)}</p>
+                        <button onclick="updateQuantity(${item.id}, -${item.quantity})" class="text-red-400 hover:text-red-300 text-xs mt-1">
+                            <i class="fas fa-trash"></i> Remove
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            cartItemsContainer.innerHTML = cartHTML;
+            sidebarItems.innerHTML = cartHTML;
+            cartSummary.classList.remove('hidden');
+            sidebarFooter.classList.remove('hidden');
+
+            // Update totals
+            const subtotal = cart.reduce((sum, c) => sum + (c.price * c.quantity), 0);
+            const total = subtotal + 2.00;
+
+            document.getElementById('subtotal').textContent = `RM ${subtotal.toFixed(2)}`;
+            document.getElementById('total').textContent = `RM ${total.toFixed(2)}`;
+            document.getElementById('sidebar-subtotal').textContent = `RM ${subtotal.toFixed(2)}`;
+            document.getElementById('sidebar-total').textContent = `RM ${total.toFixed(2)}`;
+            document.getElementById('pay-amount').textContent = `RM ${total.toFixed(2)}`;
+        }
+
+        // Toggle Cart Sidebar
+        function toggleCart() {
+            const sidebar = document.getElementById('cart-sidebar');
+            if (sidebar.classList.contains('translate-x-full')) {
+                sidebar.classList.remove('translate-x-full');
+            } else {
+                sidebar.classList.add('translate-x-full');
+            }
+        }
+
+        // Payment Modal
+        function openPaymentModal() {
+            document.getElementById('payment-modal').classList.remove('hidden');
+            document.getElementById('cart-sidebar').classList.add('translate-x-full');
+        }
+
+        function closePaymentModal() {
+            document.getElementById('payment-modal').classList.add('hidden');
+        }
+
+        function processPayment() {
+            const btn = event.target;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+            btn.disabled = true;
+
+            setTimeout(() => {
+                alert('Payment successful! Your drone is on its way! 🚁');
+                cart = [];
+                updateCartUI();
+                closePaymentModal();
+                btn.innerHTML = '<i class="fas fa-lock"></i> Pay <span id="pay-amount">RM 0.00</span>';
+                btn.disabled = false;
+                scrollToSection('track');
+            }, 2000);
+        }
+
+        // Mobile Menu
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // Smooth Scroll
+        function scrollToSection(id) {
+            document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Show Restaurant Menu (placeholder)
+        function showRestaurantMenu(id) {
+            const restaurant = restaurants.find(r => r.id === id);
+            scrollToSection('how-it-works');
+            // In a full app, this would filter menu items by restaurant
+        }
+
+        // Active nav link on scroll
+        window.addEventListener('scroll', () => {
+            const sections = ['home', 'restaurants', 'track', 'how-it-works', 'contact'];
+            const scrollPos = window.scrollY + 100;
+
+            sections.forEach(section => {
+                const el = document.getElementById(section);
+                if (el) {
+                    const top = el.offsetTop;
+                    const height = el.offsetHeight;
+                    if (scrollPos >= top && scrollPos < top + height) {
+                        document.querySelectorAll('.nav-link').forEach(link => {
+                            link.classList.remove('active');
+                            if (link.getAttribute('href') === `#${section}`) {
+                                link.classList.add('active');
+                            }
+                        });
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
